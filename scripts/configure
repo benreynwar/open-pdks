@@ -663,6 +663,9 @@ SKY130_LINK_TARGETS
 GF180MCU_SOURCE_PATH
 GF180MCU_ENABLED_VARIANTS
 GF180MCU_LINK_TARGETS
+ASAP7_SOURCE_PATH
+ASAP7_ENABLED_VARIANTS
+ASAP7_LINK_TARGETS
 SED
 pkgpyexecdir
 pyexecdir
@@ -715,6 +718,9 @@ SHELL'
 ac_subst_files=''
 ac_user_opts='
 enable_option_checking
+enable_asap7_pdk
+with_asap7_link_targets
+with_asap7_variants
 enable_gf180mcu_pdk
 with_gf180mcu_link_targets
 with_gf180mcu_variants
@@ -1385,6 +1391,10 @@ Optional Features:
   --disable-option-checking  ignore unrecognized --enable/--with options
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
+  --enable-asap7-pdk=[/path/to/asap7/] --disable-asap7-pdk
+                          "location of the source files for the asap7 (pdks
+                          with a pdk_url file can automatically download them
+                          if the path is omitted)"
   --enable-gf180mcu-pdk=[/path/to/gf180mcu/] --disable-gf180mcu-pdk
                           "location of the source files for the gf180mcu (pdks
                           with a pdk_url file can automatically download them
@@ -1518,6 +1528,12 @@ Optional Features:
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
   --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
+  --with-asap7-link-targets=none|source
+                          "make symbolic links to existing files
+                          [default=none]"
+  --with-asap7-variants=all|A|B|...
+                          "compile/install specified PDK variants only
+                          [default=all]"
   --with-gf180mcu-link-targets=none|source
                           "make symbolic links to existing files
                           [default=none]"
@@ -2397,12 +2413,117 @@ OPENPDKS_TOP=`cd .. && pwd`
 # check for the source and install paths for each PDK.
 
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: Found technology directories: gf180mcu sky130" >&5
-printf "%s\n" "$as_me: Found technology directories: gf180mcu sky130" >&6;}
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: Found technology directories: asap7 gf180mcu sky130" >&5
+printf "%s\n" "$as_me: Found technology directories: asap7 gf180mcu sky130" >&6;}
 
 
 
     # --enable-pdk-[pdk]=/path/to/pdk
+
+        echo "Checking technology asap7..."
+
+
+        ASAP7_ENABLED_VARIANTS="all"
+        ASAP7_SOURCE_PATH=""
+        ASAP7_LINK_TARGETS="none"
+        ASAP7_AUTO="0"
+
+        # Check whether --enable-asap7-asap7 was given.
+if test ${enable_asap7_pdk+y}
+then :
+  enableval=$enable_asap7_pdk;
+                if test "$enableval" == "yes" -o "$enableval" == "YES"; then
+                    export ASAP7_SOURCE_PATH=../sources/asap7-pdk
+                    ASAP7_AUTO="1"
+                    ENABLED_TECHS="$ENABLED_TECHS asap7"
+                elif test "$enableval" == "no" -o "$enableval" == "NO"; then
+                    echo "Disabling asap7..."
+                else
+                    ASAP7_SOURCE_PATH=$enableval
+                    ENABLED_TECHS="$ENABLED_TECHS asap7"
+                fi
+
+fi
+
+
+        if [ "$ASAP7_SOURCE_PATH" != "" ]; then
+            ASAP7_SOURCE_PATH=`realpath $ASAP7_SOURCE_PATH`
+            ASAP7_BASENAME=`basename $ASAP7_SOURCE_PATH`
+            if [ "$ASAP7_BASENAME" = "libraries" ]; then
+                ASAP7_SOURCE_PATH=`dirname $ASAP7_SOURCE_PATH`
+            fi
+            # Basic check that the PDK path exists, unless depending on Makefile
+            # to download it automatically.
+            if [ "$ASAP7_AUTO" = "0" ]; then
+                { printf "%s\n" "$as_me:${as_lineno-$LINENO}: Checking specified path for 'asap7' at $ASAP7_SOURCE_PATH" >&5
+printf "%s\n" "$as_me: Checking specified path for 'asap7' at $ASAP7_SOURCE_PATH" >&6;}
+                as_ac_File=`printf "%s\n" "ac_cv_file_$ASAP7_SOURCE_PATH" | sed "$as_sed_sh"`
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ASAP7_SOURCE_PATH" >&5
+printf %s "checking for $ASAP7_SOURCE_PATH... " >&6; }
+if eval test \${$as_ac_File+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) test "$cross_compiling" = yes &&
+  as_fn_error $? "cannot check for file existence when cross compiling" "$LINENO" 5
+if test -r "$ASAP7_SOURCE_PATH"; then
+  eval "$as_ac_File=yes"
+else
+  eval "$as_ac_File=no"
+fi ;;
+esac
+fi
+eval ac_res=\$$as_ac_File
+               { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_res" >&5
+printf "%s\n" "$ac_res" >&6; }
+if eval test \"x\$"$as_ac_File"\" = x"yes"
+then :
+
+                    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: 'asap7' source path found at $ASAP7_SOURCE_PATH" >&5
+printf "%s\n" "$as_me: 'asap7' source path found at $ASAP7_SOURCE_PATH" >&6;}
+
+else case e in #(
+  e)
+                    as_fn_error $? "Specified path for 'asap7' at $ASAP7_SOURCE_PATH not found" "$LINENO" 5
+                 ;;
+esac
+fi
+
+            else
+                { printf "%s\n" "$as_me:${as_lineno-$LINENO}: PDK 'asap7' will be downloaded automatically during make." >&5
+printf "%s\n" "$as_me: PDK 'asap7' will be downloaded automatically during make." >&6;}
+            fi
+
+            # --with-pdk-link-targets=PDK_LINK_TARGETS
+
+# Check whether --with-asap7-link-targets was given.
+if test ${with_asap7_link_targets+y}
+then :
+  withval=$with_asap7_link_targets; ASAP7_LINK_TARGETS=$with_asap7_link_targets
+
+fi
+
+
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: Link targets set to $ASAP7_LINK_TARGETS" >&5
+printf "%s\n" "$as_me: Link targets set to $ASAP7_LINK_TARGETS" >&6;}
+
+            # --with-pdk-variants=PDK_ENABLED_VARIANTS
+
+# Check whether --with-asap7-variants was given.
+if test ${with_asap7_variants+y}
+then :
+  withval=$with_asap7_variants; ASAP7_ENABLED_VARIANTS=$with_asap7_variants
+
+fi
+
+
+            { printf "%s\n" "$as_me:${as_lineno-$LINENO}: Enabled variants set to $ASAP7_ENABLED_VARIANTS" >&5
+printf "%s\n" "$as_me: Enabled variants set to $ASAP7_ENABLED_VARIANTS" >&6;}
+        fi
+
+
+
+
 
         echo "Checking technology gf180mcu..."
 
@@ -2617,7 +2738,7 @@ printf "%s\n" "$as_me: Enabled variants set to $SKY130_ENABLED_VARIANTS" >&6;}
 
 
 # Export the list of known technologies to the Makefile
-ALL_TECHS="gf180mcu sky130"
+ALL_TECHS="asap7 gf180mcu sky130"
 
 
 # Set variables for tool setups
@@ -5436,4 +5557,3 @@ fi
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: Build configured successfully" >&5
 printf "%s\n" "Build configured successfully" >&6; }
-

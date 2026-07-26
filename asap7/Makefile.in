@@ -1,0 +1,139 @@
+# Build entry point for installing ASAP7 through open-pdks.
+
+SHELL := /bin/bash
+export SHELL
+
+prefix = @prefix@
+datarootdir = @datarootdir@
+datadir = @datadir@
+
+TECH = asap7
+SCL = asap7sc7p5t
+ASAP7_SOURCE_PATH = @ASAP7_SOURCE_PATH@
+ASAP7_PDK_PATH = $(ASAP7_SOURCE_PATH)/asap7_pdk_r1p7
+ASAP7_SC_PATH = $(ASAP7_SOURCE_PATH)/asap7sc7p5t_28
+LINK_TARGETS = @ASAP7_LINK_TARGETS@
+
+STAGING_PATH = $(shell pwd)
+SHARED_PDKS_PATH ?= $(datadir)/pdk
+PDK_STAGING = $(STAGING_PATH)/$(TECH)
+SCL_STAGING = $(PDK_STAGING)/libs.ref/$(SCL)
+TECH_STAGING = $(PDK_STAGING)/libs.tech
+
+SEVENZIP ?= 7z
+
+RVT_GDS = $(ASAP7_SC_PATH)/GDS/asap7sc7p5t_28_R_220121a.gds
+RVT_CDL = $(ASAP7_SC_PATH)/CDL/LVS/asap7sc7p5t_28_R.cdl
+RVT_CELL_LEF = $(ASAP7_SC_PATH)/LEF/asap7sc7p5t_28_R_1x_220121a.lef
+RVT_TECH_LEF = $(ASAP7_SC_PATH)/techlef_misc/asap7_tech_1x_201209.lef
+RVT_VERILOG = $(sort $(wildcard $(ASAP7_SC_PATH)/Verilog/*_RVT_*.v))
+RVT_LIB_ARCHIVES = $(sort $(wildcard $(ASAP7_SC_PATH)/LIB/NLDM/*_RVT_*.lib.7z))
+
+ASAP7_REVISION = $(shell git -C $(ASAP7_SOURCE_PATH) rev-parse HEAD 2>/dev/null)
+ASAP7_PDK_REVISION = $(shell git -C $(ASAP7_PDK_PATH) rev-parse HEAD 2>/dev/null)
+ASAP7_SC_REVISION = $(shell git -C $(ASAP7_SC_PATH) rev-parse HEAD 2>/dev/null)
+
+ifneq ($(DESTDIR),)
+INSTALL = ../common/staging_install.py -writeto $(DESTDIR) -std_format
+else
+INSTALL = ../common/staging_install.py -std_format
+endif
+
+.PHONY: all validate stage install uninstall update reference clean veryclean
+
+all: stage
+
+validate:
+	@test -n "$(ASAP7_SOURCE_PATH)" || \
+		{ echo "ASAP7 source path was not configured." >&2; exit 1; }
+	@test -d "$(ASAP7_PDK_PATH)" || \
+		{ echo "Missing ASAP7 process PDK at $(ASAP7_PDK_PATH)." >&2; exit 1; }
+	@test -d "$(ASAP7_SC_PATH)" || \
+		{ echo "Missing ASAP7 standard-cell library at $(ASAP7_SC_PATH)." >&2; exit 1; }
+	@test -f "$(ASAP7_PDK_PATH)/LICENSE" || \
+		{ echo "Missing ASAP7 process PDK licence." >&2; exit 1; }
+	@test -f "$(ASAP7_SC_PATH)/LICENSE" || \
+		{ echo "Missing ASAP7 standard-cell library licence." >&2; exit 1; }
+	@test -f "$(RVT_GDS)" || { echo "Missing RVT GDS." >&2; exit 1; }
+	@test -f "$(RVT_CDL)" || { echo "Missing RVT CDL." >&2; exit 1; }
+	@test -f "$(RVT_CELL_LEF)" || { echo "Missing RVT cell LEF." >&2; exit 1; }
+	@test -f "$(RVT_TECH_LEF)" || { echo "Missing 1x technology LEF." >&2; exit 1; }
+	@test "$(words $(RVT_VERILOG))" -eq 5 || \
+		{ echo "Expected 5 RVT Verilog files, found $(words $(RVT_VERILOG))." >&2; exit 1; }
+	@test "$(words $(RVT_LIB_ARCHIVES))" -eq 15 || \
+		{ echo "Expected 15 RVT NLDM archives, found $(words $(RVT_LIB_ARCHIVES))." >&2; exit 1; }
+	@test -n "$(ASAP7_REVISION)" || { echo "Cannot read ASAP7 revision." >&2; exit 1; }
+	@test -n "$(ASAP7_PDK_REVISION)" || { echo "Cannot read process PDK revision." >&2; exit 1; }
+	@test -n "$(ASAP7_SC_REVISION)" || { echo "Cannot read standard-cell revision." >&2; exit 1; }
+	@command -v "$(SEVENZIP)" >/dev/null || \
+		{ echo "'$(SEVENZIP)' is required to extract ASAP7 Liberty archives." >&2; exit 1; }
+	@test "$(LINK_TARGETS)" = none || \
+		{ echo "ASAP7 source linking is not implemented; use --with-asap7-link-targets=none." >&2; exit 1; }
+
+stage: validate
+	rm -rf "$(PDK_STAGING)"
+	mkdir -p \
+		"$(SCL_STAGING)/cdl" \
+		"$(SCL_STAGING)/gds" \
+		"$(SCL_STAGING)/lef" \
+		"$(SCL_STAGING)/lib" \
+		"$(SCL_STAGING)/license" \
+		"$(SCL_STAGING)/verilog" \
+		"$(PDK_STAGING)/LICENSES" \
+		"$(TECH_STAGING)/klayout" \
+		"$(TECH_STAGING)/lef" \
+		"$(TECH_STAGING)/librelane/$(SCL)"
+	cp -p "$(RVT_CDL)" "$(SCL_STAGING)/cdl/"
+	cp -p "$(RVT_GDS)" "$(SCL_STAGING)/gds/"
+	# Keep the official RVT LEFs unchanged. The ORFS implant additions only
+	# distinguish cells when multiple threshold-voltage libraries are installed.
+	cp -p "$(RVT_CELL_LEF)" "$(SCL_STAGING)/lef/"
+	cp -p $(RVT_VERILOG) "$(SCL_STAGING)/verilog/"
+	cp -p librelane/$(SCL)/physical_cells.v "$(SCL_STAGING)/verilog/"
+	cp -p "$(RVT_TECH_LEF)" "$(TECH_STAGING)/lef/"
+	cp -p klayout/* "$(TECH_STAGING)/klayout/"
+	cp -p librelane/config.tcl "$(TECH_STAGING)/librelane/"
+	cp -p librelane/rcx_patterns.rules "$(TECH_STAGING)/librelane/"
+	cp -p librelane/$(SCL)/config.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
+	cp -p librelane/$(SCL)/*.cells "$(TECH_STAGING)/librelane/$(SCL)/"
+	cp -p librelane/$(SCL)/make_tracks.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
+	cp -p librelane/$(SCL)/pdn.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
+	@for archive in $(RVT_LIB_ARCHIVES); do \
+		$(SEVENZIP) x -y -bso0 -bsp0 -o"$(SCL_STAGING)/lib" "$$archive"; \
+	done
+	@test "$$(find "$(SCL_STAGING)/lib" -maxdepth 1 -type f -name '*.lib' | wc -l)" -eq 15 || \
+		{ echo "Expected 15 extracted RVT NLDM Liberty files." >&2; exit 1; }
+	cp -p "$(ASAP7_SOURCE_PATH)/LICENSE" "$(PDK_STAGING)/LICENSE"
+	cp -p README.md "$(PDK_STAGING)/README.open-pdks.md"
+	cp -p LICENSES/ORFS-BSD-3-Clause.txt "$(PDK_STAGING)/LICENSES/"
+	cp -p "$(ASAP7_PDK_PATH)/LICENSE" "$(TECH_STAGING)/LICENSE"
+	cp -p "$(ASAP7_SC_PATH)/LICENSE" "$(SCL_STAGING)/LICENSE"
+	cp -p $(ASAP7_SC_PATH)/license/* "$(SCL_STAGING)/license/"
+	@printf '%s\n' \
+		"The-OpenROAD-Project/asap7 $(ASAP7_REVISION)" \
+		"The-OpenROAD-Project/asap7_pdk_r1p7 $(ASAP7_PDK_REVISION)" \
+		"The-OpenROAD-Project/asap7sc7p5t_28 $(ASAP7_SC_REVISION)" \
+		> "$(PDK_STAGING)/SOURCES"
+
+install: all
+	$(INSTALL) \
+		-staging "$(PDK_STAGING)" \
+		-finalpath "$(SHARED_PDKS_PATH)/$(TECH)" \
+		-variable PDKPATH \
+		-link_from none
+
+uninstall:
+	@if test -n "$(SHARED_PDKS_PATH)"; then \
+		rm -rf "$(SHARED_PDKS_PATH)/$(TECH)"; \
+	fi
+
+update:
+	@echo "ASAP7 uses the revisions checked out under $(ASAP7_SOURCE_PATH)."
+
+reference:
+	@echo "ASAP7 reference generation is not implemented yet."
+
+clean:
+	rm -rf "$(PDK_STAGING)"
+
+veryclean: clean

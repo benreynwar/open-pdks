@@ -1,0 +1,7 @@
+# Derived from The-OpenROAD-Project/OpenROAD-flow-scripts/flow/platforms/
+# asap7/config.mk, revision aaf99bfae2bd77848e9778e902d0f4b4c8e1f11c,
+# lines 22-25.
+*x1p*_ASAP7*
+*xp*_ASAP7*
+SDF*
+ICG*
