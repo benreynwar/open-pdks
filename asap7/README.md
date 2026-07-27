@@ -42,11 +42,11 @@ Its DRC rules are unchanged. The input-GDS and report variable names are
 adapted to LibreLane's generic KLayout DRC interface. The runset retains its
 upstream BSD-2-Clause licence.
 
-### `asap7/librelane/asap7sc7p5t/make_tracks.tcl`
+### `asap7/librelane/asap7sc7p5t/tracks.info`
 
 Source: `flow/platforms/asap7/openRoad/make_tracks.tcl`
 
-Copied with a provenance comment.
+Converted to LibreLane's track information format with a provenance comment.
 
 ### `asap7/librelane/asap7sc7p5t/pdn.tcl`
 

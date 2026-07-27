@@ -41,7 +41,7 @@ set config_root \
 set ::env(SYNTH_EXCLUDED_CELL_FILE) "$config_root/synth_excluded.cells"
 set ::env(PNR_EXCLUDED_CELL_FILE) "$config_root/pnr_excluded.cells"
 set ::env(FP_TRACKS_INFO) "$config_root/tracks.info"
-set ::env(DEFAULT_PDN_CFG) "$config_root/pdn.tcl"
+set ::env(PDN_CFG) "$config_root/pdn.tcl"
 
 # Buffer and tie defaults come from
 # The-OpenROAD-Project/OpenROAD-flow-scripts/flow/platforms/asap7/config.mk,
