@@ -87,9 +87,9 @@ proc magic::float2spice {value} {
 proc magic::spice2float {value {faultval 0.0}} { 
     # Remove trailing units, at least for some common combinations
     set value [string tolower $value]
-    set value [string map {um u nm n uF n nF n pF p aF a} $value]
+    set value [string map {um u nm n uf u nf n pf p ff f af a} $value]
     set value [string map {meg "* 1.0e6" k "* 1.0e3" m "* 1.0e-3" u "* 1.0e-6" \
-		 n "* 1.0 e-9" p "* 1.0e-12" f "* 1.0e-15" a "* 1.0e-15"} $value]
+		 n "* 1.0e-9" p "* 1.0e-12" f "* 1.0e-15" a "* 1.0e-18"} $value]
     if {[catch {set rval [expr $value]}]} {
 	puts stderr "Value is not numeric!"
 	set rval $faultval
