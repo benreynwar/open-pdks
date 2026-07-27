@@ -1,0 +1,30 @@
+# Adapted from The-OpenROAD-Project/OpenROAD-flow-scripts/flow/platforms/asap7/openRoad/make_tracks.tcl
+# Revision: aaf99bfae2bd77848e9778e902d0f4b4c8e1f11c
+# Track offsets and pitches are in micrometres.
+
+Pad X 0.116 0.080
+Pad Y 0.116 0.080
+M9 X 0.116 0.080
+M9 Y 0.116 0.080
+M8 X 0.116 0.080
+M8 Y 0.116 0.080
+M7 X 0.016 0.064
+M7 Y 0.016 0.064
+M6 X 0.012 0.048
+M6 Y 0.016 0.064
+M5 X 0.012 0.048
+M5 Y 0.012 0.048
+M4 X 0.009 0.036
+M4 Y 0.012 0.048
+M3 X 0.009 0.036
+M3 Y 0.009 0.036
+M2 X 0.009 0.036
+M2 Y 0.045 0.270
+M2 Y 0.081 0.270
+M2 Y 0.117 0.270
+M2 Y 0.153 0.270
+M2 Y 0.189 0.270
+M2 Y 0.225 0.270
+M2 Y 0.270 0.270
+M1 X 0.009 0.036
+M1 Y 0.009 0.036

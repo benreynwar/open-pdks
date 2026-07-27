@@ -96,7 +96,7 @@ stage: validate
 	cp -p librelane/rcx_patterns.rules "$(TECH_STAGING)/librelane/"
 	cp -p librelane/$(SCL)/config.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
 	cp -p librelane/$(SCL)/*.cells "$(TECH_STAGING)/librelane/$(SCL)/"
-	cp -p librelane/$(SCL)/make_tracks.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
+	cp -p librelane/$(SCL)/tracks.info "$(TECH_STAGING)/librelane/$(SCL)/"
 	cp -p librelane/$(SCL)/pdn.tcl "$(TECH_STAGING)/librelane/$(SCL)/"
 	@for archive in $(RVT_LIB_ARCHIVES); do \
 		$(SEVENZIP) x -y -bso0 -bsp0 -o"$(SCL_STAGING)/lib" "$$archive"; \

@@ -40,7 +40,7 @@ set config_root \
     "$::env(PDK_ROOT)/$::env(PDK)/libs.tech/librelane/$::env(STD_CELL_LIBRARY)"
 set ::env(SYNTH_EXCLUDED_CELL_FILE) "$config_root/synth_excluded.cells"
 set ::env(PNR_EXCLUDED_CELL_FILE) "$config_root/pnr_excluded.cells"
-set ::env(FP_TRACKS_TCL) "$config_root/make_tracks.tcl"
+set ::env(FP_TRACKS_INFO) "$config_root/tracks.info"
 set ::env(DEFAULT_PDN_CFG) "$config_root/pdn.tcl"
 
 # Buffer and tie defaults come from
